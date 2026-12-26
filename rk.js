@@ -1,5 +1,5 @@
 'use strict'
-const endpoint = '' // Apps Script deployment /exec
+const endpoint = 'https://script.google.com/macros/s/AKfycbzb5RGCqC_OI_U7r2OdMteA1aklFrfmgZ5v6MMFgtzM09-CREJuN21aYCIulKSOZng/exec'
 const $ = selector => document.querySelector(selector)
 const form = $('form'), group = form.elements.group, day = form.elements.day
 const submit = $('form button'), statusLine = $('[role=status]')
