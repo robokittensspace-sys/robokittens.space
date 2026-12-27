@@ -26,16 +26,55 @@ function prepare(){
   }
   return ticket
 }
-form.addEventListener('focusin',()=>{if(!submit.disabled)prepare()})
+form.addEventListener('focusin',()=>{if(!sending)prepare()})
 if(endpoint){
   submit.textContent = submit.dataset.send + ' ↗'
   statusLine.textContent = ''
 }
-submit.disabled = false
+let sending=false,widget,token='',loading=false
+const box=document.createElement('div')
+const lang=document.documentElement.lang
+const warning={en:'Verification unavailable. Reload the page or contact us on WhatsApp.',pt:'Verificação indisponível. Recarregue a página ou contacte-nos por WhatsApp.',ru:'Проверка недоступна. Обновите страницу или напишите нам в WhatsApp.'}[lang]
+const message=document.createElement('small')
+message.setAttribute('aria-live','polite')
+submit.before(box,message)
+function unavailable(){
+  token=''
+  submit.disabled=true
+  message.textContent=warning
+}
+function loadCheck(){
+  if(loading)return
+  loading=true
+  const api=document.createElement('script')
+  api.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+  api.onerror=unavailable
+  api.onload=()=>{
+    widget=window.turnstile.render(box,{
+      sitekey:'0x4AAAAAAHEcMdHm4Qes2aXH',action:'trial',language:lang,
+      size:box.clientWidth<300?'compact':'flexible',theme:'light',
+      'response-field':false,
+      callback:value=>{token=value;message.textContent='';submit.disabled=sending},
+      'expired-callback':()=>{token='';submit.disabled=true},
+      'error-callback':()=>{unavailable();return true}
+    })
+  }
+  document.head.append(api)
+  setTimeout(()=>{if(!token && !sending && !statusLine.textContent)unavailable()},25000)
+}
+if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();loadCheck()}
+  },{rootMargin:'350px'})
+  observer.observe(form)
+}else loadCheck()
+form.addEventListener('focusin',loadCheck,{once:true})
 form.onsubmit = async event => {
   event.preventDefault()
   const data = new URLSearchParams(new FormData(form))
-  if(data.get('website') || submit.disabled) return
+  if(data.get('website') || submit.disabled || !token || sending) return
+  sending=true
+  data.set('cf-turnstile-response',token)
   const body = [group.selectedOptions[0].textContent,day.disabled?'':day.selectedOptions[0].textContent,data.get('email')].filter(Boolean).join('\n')
   if(!endpoint){
     location.href = 'mailto:robokittens.space@gmail.com?subject=RoboKittens%20Trial&body='+encodeURIComponent(body)
@@ -58,7 +97,12 @@ form.onsubmit = async event => {
     sync()
   } catch {
     statusLine.textContent = statusLine.dataset.error
-  } finally { submit.disabled = false }
+  } finally {
+    sending=false
+    token=''
+    submit.disabled=true
+    window.turnstile.reset(widget)
+  }
 }
 const rail = $('.rail'), toggle = $('#pause'), pause = toggle.textContent
 fetch('gallery.json').then(r=>r.json()).then(files=>{
