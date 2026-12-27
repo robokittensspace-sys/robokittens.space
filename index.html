@@ -8,7 +8,7 @@
 <link rel="alternate" hreflang="ru" href="https://robokittens.space/ru.html">
 <link rel="alternate" hreflang="x-default" href="https://robokittens.space/">
 <meta property="og:image" content="https://robokittens.space/pic.jpg"><meta property="og:title" content="Robotics & coding for kids in Vila Nova de Gaia | RoboKittens"><meta property="og:url" content="https://robokittens.space/"><meta property="og:description" content="Weekend robotics classes for ages 3–18 in Vila Nova de Gaia. Build with LEGO®, solder circuits and write code. Find a group in Portuguese or Russian.">
-<link rel="stylesheet" href="rk.css"><script defer src="rk.js"></script>
+<link rel="stylesheet" href="rk.css?v=2"><script defer src="rk.js?v=2"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"RoboKittens Space","url":"https://robokittens.space/","image":"https://robokittens.space/pic.jpg","email":"robokittens.space@gmail.com","telephone":"+351912510486","address":{"@type":"PostalAddress","streetAddress":"Rua Soares dos Reis, 101, Loja 24","postalCode":"4400-315","addressLocality":"Vila Nova de Gaia","addressCountry":"PT"}}</script></head>
 <body id="top"><header><div class="wrap bar"><a class="logo" href="#top"><svg width="40" height="38" viewBox="0 0 42 38" aria-hidden="true"><path fill="#ff622b" d="M2 25V3Q2 0 5 2L15 9H27L37 2Q40 0 40 3V25Q40 36 29 36H13Q2 36 2 25"/><rect x="6" y="13" width="30" height="18" rx="8"/><path stroke="white" stroke-width="4" stroke-linecap="round" d="M15 20v4m12-4v4"/></svg>RoboKittens</a><nav><a href="#schedule">Schedule</a><a href="#coding">C/C++</a><a href="#about">About us</a><a href="#contact">Contact</a></nav>
 <div class="langs"><a lang="en" href="index.html" aria-current="page">EN</a><a lang="pt" href="pt.html" >PT</a><a lang="ru" href="ru.html" >RU</a></div><a class="btn" href="#trial" data-group="">Book a trial <span>↗</span></a></div></header>
@@ -27,9 +27,12 @@
 <section id="trial"><div class="wrap pair"><div><h2>Book a trial</h2><p>Choose a group. We’ll confirm a date with you by email.</p><a href="https://wa.me/351912510486">WhatsApp ↗</a></div>
 <form method="post"><label>Group<select required name="group"><option value="">—</option><option value="0">Robotics with LEGO® 3–5</option><option value="1">First robots 5–8</option><option value="2">Robot engineering 9–13</option><option value="3">Robotics & AI 14–18</option><option value="4">C / C++ </option></select></label>
 <label>Preferred day<select name="day"><option value="0" >Saturday</option><option value="1" >Sunday</option><option value="2" selected>Either day</option></select></label>
+<label>Contact name<input name="contact" required autocomplete="name" maxlength="70" pattern="[\p{L}][\p{L}\p{M} .’'\-]{0,69}"></label>
+<label>WhatsApp <input type="tel" name="phone" autocomplete="tel" maxlength="25" placeholder="+351 912 345 678" pattern="(?=(?:[^0-9]*[0-9]){8,15}[^0-9]*$)[+]?[1-9][0-9 \(\)\-]*" required></label>
+<label>Child’s age in years<input type="number" min="3" max="18" step="1" name="age" inputmode="numeric" required></label>
 <label>Parent or guardian email<input type="email" name="email" maxlength="160" autocomplete="email" required></label>
 <input type="text" name="website" hidden tabindex="-1" autocomplete="off">
-<small>RoboKittens Space uses your email only to arrange the trial. Please leave out children’s personal details.</small>
+<small>We use these details to choose a group and contact you about the trial. Please use an adult’s contact details.</small>
 <button class="btn" disabled data-send="Send request">Open email draft ↗</button>
 <small role="status" data-error="Unable to confirm. Please contact us via WhatsApp. " data-ok="Request received.">Send the draft from your mail app to complete your request.</small></form></div></section>
 <section class="wrap pair" id="contact"><div><h2>Contact</h2><p>Rua Soares dos Reis, 101, Loja 24<br>4400-315 Vila Nova de Gaia</p><p><a href="https://wa.me/351912510486">+351 912 510 486 ↗</a><br><a href="mailto:robokittens.space@gmail.com">robokittens.space@gmail.com</a><br><a href="https://www.instagram.com/robokittens.space">Instagram ↗</a></p><a href="https://www.google.com/maps/search/?api=1&query=Rua%20Soares%20dos%20Reis%2C%20101%2C%20Loja%2024%2C%204400-315%20Vila%20Nova%20de%20Gaia%2C%20Portugal">Google Maps ↗</a></div>

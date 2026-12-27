@@ -13,6 +13,20 @@ document.querySelectorAll('[data-group]').forEach(link => link.onclick = () => {
 })
 sync()
 const started = Date.now()
+let ticket, expires=0
+function prepare(){
+  if(!ticket || Date.now()>expires){
+    expires=Date.now()+540000
+    ticket=fetch(endpoint+'?t='+Date.now(),{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)})
+      .then(r=>r.json()).then(async result=>{
+        if(!result.id) throw Error()
+        await new Promise(resolve=>setTimeout(resolve,1050))
+        return result.id
+      }).catch(()=>{ticket=null;return null})
+  }
+  return ticket
+}
+form.addEventListener('focusin',()=>{if(!submit.disabled)prepare()})
 if(endpoint){
   submit.textContent = submit.dataset.send + ' ↗'
   statusLine.textContent = ''
@@ -32,6 +46,11 @@ form.onsubmit = async event => {
   submit.disabled = true
   statusLine.textContent = '…'
   try {
+    const nonce=await prepare()
+    if(!nonce)throw Error()
+    data.set('nonce',nonce)
+    data.set('elapsed',Date.now()-started)
+    ticket=null
     const res = await fetch(endpoint,{method:'POST',body:data,credentials:'omit',signal:AbortSignal.timeout(20000)})
     if(!res.ok || !(await res.json()).ok) throw Error()
     statusLine.textContent = statusLine.dataset.ok
@@ -42,17 +61,40 @@ form.onsubmit = async event => {
   } finally { submit.disabled = false }
 }
 const rail = $('.rail'), toggle = $('#pause'), pause = toggle.textContent
+fetch('gallery.json').then(r=>r.json()).then(files=>{
+  const paths=files.filter(path=>/^\/photos\/[^/]+\.(jpe?g|png|webp)$/i.test(path))
+  if(!paths.length)return
+  const images=paths.map(path=>{
+    const img=new Image()
+    img.className='photo'
+    img.style.background='none'
+    img.style.objectFit='cover'
+    img.alt='RoboKittens Space'
+    img.loading='lazy'
+    img.src='photos/'+encodeURIComponent(path.slice(8))
+    return img
+  })
+  rail.replaceChildren(...images)
+  if(images.length===2 || images.length===3){
+    for(const image of images)rail.append(image.cloneNode())
+  }
+  $('.caption').firstChild.textContent='RoboKittens Space · Gaia'
+  rail.style.justifyContent=images.length===1?'center':'start'
+  toggle.hidden=images.length===1
+  if(images.length===1)images[0].style.width='min(100%,520px)'
+  if(images.length===2)rail.classList.add('two')
+}).catch(()=>{})
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches
 function update(){toggle.textContent = playing?pause:toggle.dataset.play}
 toggle.onclick = () => {playing=!playing;update()}
 update()
 setInterval(async () => {
-  if(!playing || document.hidden || rail.matches(':hover')) return
+  if(!playing || document.hidden || rail.matches(':hover') || rail.children.length<2) return
   const item = rail.firstElementChild
   const dx = item.offsetWidth + 16
   const movement = [...rail.children].map(photo=>photo.animate([{transform:'translateX(0)'},{transform:'translateX(-'+dx+'px)'}],{duration:760,easing:'ease-in-out',fill:'forwards'}))
   await Promise.all(movement.map(a=>a.finished))
-  rail.append(item)
+  if(item.parentNode===rail)rail.append(item)
   movement.forEach(a=>a.cancel())
 },4200)
 $('[data-map]').onclick = function(){
